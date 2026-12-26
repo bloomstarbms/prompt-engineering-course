@@ -40,7 +40,8 @@ import { SITE_NAME, absolute, clampDescription, isIndexable } from '@/lib/seo';
  * The sitemap must describe the same set — anything indexable is in it,
  * anything not is in neither.
  */
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params: p }) {
+  const params = await p;
   const pos = resolvePosition(params.moduleSlug, params.lessonSlug);
   // Unknown slug: the page component calls notFound(), so this only has to
   // avoid throwing first. Metadata runs before the component.
@@ -86,7 +87,8 @@ export function generateStaticParams() {
   return allLessonParams();
 }
 
-export default async function LessonPage({ params }) {
+export default async function LessonPage({ params: p }) {
+  const params = await p;
   const pos = resolvePosition(params.moduleSlug, params.lessonSlug);
   if (!pos) notFound();
 

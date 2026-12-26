@@ -18,6 +18,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function VerifyPage({ params }) {
+export default async function VerifyPage({ params: p }) {
+  const params = await p;
   return <VerifyClient certId={params.certId} />;
 }

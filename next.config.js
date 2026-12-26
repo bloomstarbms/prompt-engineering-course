@@ -8,6 +8,10 @@ const nextConfig = {
   // and check SECURITY-NOTES.md first.
   images: { unoptimized: true },
 
+  // Stops `next dev` writing an AGENTS.md file into this public repo.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+
   // Baseline security headers for public deployment
   async headers() {
     return [

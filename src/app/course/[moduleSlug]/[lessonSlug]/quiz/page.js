@@ -38,7 +38,8 @@ export function generateStaticParams() {
   return allLessonParams();
 }
 
-export default function LessonQuizPage({ params }) {
+export default async function LessonQuizPage({ params: p }) {
+  const params = await p;
   const pos = resolvePosition(params.moduleSlug, params.lessonSlug);
   if (!pos) notFound();
   return <CourseApp initialM={pos.mi} initialL={pos.li} />;

@@ -30,7 +30,7 @@ Open [http://localhost:3000](http://localhost:3000)
 
 ## Tech Stack
 
-- Next.js 14 (App Router)
-- React 18
+- Next.js 16 (App Router)
+- React 19
 - Pure CSS-in-JS (no external UI libraries)
 - Google Fonts (Syne + Instrument Serif + JetBrains Mono)

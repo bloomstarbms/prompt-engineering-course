@@ -1,6 +1,7 @@
 # Security notes
 
-Last reviewed: 13 August 2026. Dependencies against `next@14.2.35`.
+Last reviewed: 13 August 2026. Dependencies rechecked 26 December 2026 against
+`next@16.5.3`.
 
 This file exists because tooling reports findings that are **not fixed**, and the
 reason they are acceptable is not visible from the tooling output. Anyone reading
@@ -475,18 +476,17 @@ attention that a real one will need later.
 
 ## Current state
 
-| Scope | Findings |
+| Scope | Findings, 26 December 2026 |
 | ----- | -------- |
-| `npm audit --omit=dev` (what ships) | **2 high** — `next`, `postcss` |
-| `npm audit` (everything) | **8 high** — the two above plus six in the `eslint` tree |
+| `npm audit --omit=dev` (what ships) | **0** |
+| `npm audit` (everything) | **0** |
 
-Fixed on 9 August 2026 by moving `next` 14.2.3 → 14.2.35 and running
-`npm audit fix`:
+Cleared by moving `next` 14.2.35 → 16.5.3 and React 18 → 19, which also moved
+`postcss` and the `eslint` tree. A zero is only true on the day it is checked.
 
-* `next` — dropped from **critical** to high; 34 advisories → 22
-* `nanoid` 3.3.11 → 3.3.18 — cleared
-* `ws` 8.20.0 → 8.21.3 — cleared
-* `brace-expansion`, `js-yaml` (dev, eslint tree) — cleared
+`npm run lint` now runs ESLint directly, because Next 16 removed `next lint`.
+ESLint stays on 9: the React plugin that `eslint-config-next` brings has no
+support for 10 yet.
 
 `next` is pinned **exactly**, without a caret, deliberately. A clean
 `npm install` must not drift onto a Next version nobody has run the SSR
@@ -494,14 +494,14 @@ verification against.
 
 ---
 
-## Why the remaining `next` advisories are not live
+## Which `next` features are off, and what each would expose
 
 **Read this part carefully. It is the whole point of the file.**
 
-The ~22 outstanding `next` advisories are unreachable because this application
-does not use the features they attack. As of the date above:
+No `next` advisory is open today. Next will have new ones, and most attack a
+feature this application doesn't use. This table is how to judge them:
 
-| Feature | Present? | Advisories it would activate |
+| Feature | Present? | Past advisories it would have activated |
 | ------- | -------- | ---------------------------- |
 | `middleware.ts` / `middleware.js` | **No** | Middleware/proxy bypass, middleware redirect SSRF, middleware cache poisoning |
 | `next/image` | **No**, but its endpoint was live: see the correction below | Every Image Optimization advisory — remote code execution, DoS, cache-key confusion, content injection, `remotePatterns` DoS, unbounded disk cache |
@@ -528,7 +528,7 @@ curl -s -o /dev/null -w "%{http_code}" "https://www.prompten.xyz/_next/image?url
 # expect 404
 ```
 
-What **is** present, and therefore what the residual risk actually is:
+What **is** present, and so where a new advisory would matter most:
 
 * **App Router + React Server Components.** The cache-poisoning and
   cache-confusion class (RSC response cache poisoning, response-body cache
@@ -542,49 +542,23 @@ What **is** present, and therefore what the residual risk actually is:
 Nothing in this codebase *prevents* someone adding `middleware.js`, or an
 `<Image>` tag, or a Server Action. There is no lint rule, no build guard, and no
 test that would fail. The day someone adds one of the features in the table
-above, the corresponding advisory row becomes live — silently, with no warning
-from any tool in the pipeline, because `npm audit` output will not change.
+above, its row applies from then on, with no warning from any tool in the
+pipeline.
 
 **So: if you are adding middleware, `next/image`, Server Actions, rewrites, or a
-custom server, upgrading Next is part of that task, not a separate one.**
+custom server, checking Next's advisories is part of that task, not a separate one.**
 
 ---
 
-## Why `postcss` is not live
+## The Next 16 upgrade: what changed, and what to re-verify next time
 
-`postcss` 8.4.31 is a transitive dependency of `next` and cannot be moved
-without `next@16`. It is **build-time only** — verified by grepping the build
-output, where `postcss` and `nanoid` appear zero times in both `.next/server`
-and `.next/static`. It never reaches the deployed runtime.
-
-All four advisories require attacker-controlled CSS (`sourceMappingURL` in a CSS
-comment, or `</style>` in stringify output). The build consumes one authored
-stylesheet, `src/app/globals.css`. If a future change starts feeding
-user-supplied or third-party CSS through the build, this reasoning expires.
-
-## Why the six `eslint`-tree findings are not live
-
-`eslint-config-next`, `@next/eslint-plugin-next`, `@typescript-eslint/*`, `glob`
-and `minimatch` are `devDependencies`. They run during linting on a developer
-machine and in CI. They are not installed by `npm ci --omit=dev` and are not
-part of any deployed artifact. Their fix path is `eslint-config-next@16`, which
-is tied to the same major upgrade.
-
----
-
-## The upgrade that closes the rest
-
-`next@16.3.0` clears every remaining finding, including `postcss` and the eslint
-tree. It is **two majors** (14 → 15 → 16) and is not a dependency-maintenance
-task:
-
-* Next 15 makes `cookies()`, `headers()` and route `params` async
-* The server-rendering behaviour this site depends on — public lesson bodies in
-  the server HTML, gated lessons emitting a body-less shell — must be
-  re-verified afterwards, not assumed
-
-Treat it as its own piece of work with the full verification pass, described in
-the `PUBLIC_LESSONS_INDEXABLE` comment in `src/lib/seo.js`, re-run at the end.
+* Route `params` are asynchronous, so the four pages that read them await them.
+* `agentRules: false` in `next.config.js` stops `next dev` writing an
+  `AGENTS.md` file into this repo.
+* The server-rendering behaviour this site depends on was re-verified against
+  the old version side by side: public lesson bodies in the server HTML, gated
+  lessons sending no text. Do that again for any major upgrade; the full pass is
+  in the `PUBLIC_LESSONS_INDEXABLE` comment in `src/lib/seo.js`.
 
 ---
 
@@ -595,5 +569,4 @@ npm audit --omit=dev        # what ships
 npm audit                   # everything, including lint tooling
 ```
 
-If the production count is anything other than `next` and `postcss`, something
-new arrived and this file is out of date.
+If either count is not zero, something new arrived and this file is out of date.

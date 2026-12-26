@@ -74,7 +74,8 @@ export function generateStaticParams() {
   return APP_PAGES.map(page => ({ page }));
 }
 
-export default function Page({ params }) {
+export default async function Page({ params: p }) {
+  const params = await p;
   if (!APP_PAGES.includes(params?.page)) notFound();
   return <CourseApp />;
 }
