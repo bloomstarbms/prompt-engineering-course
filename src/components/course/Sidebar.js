@@ -1,8 +1,11 @@
 'use client';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { T, getGrade } from '@/lib/theme';
 import { MODULES, TOTAL_LESSONS, isCourseComplete } from '@/data/courseData';
 import { Ring } from '@/components/ui';
+import { isPublicLesson, lessonHref } from '@/lib/courseRoutes';
+import { isPlainClick } from '@/lib/linkClick';
 
 /* ── Avatar ── */
 const AVATAR_GRADIENTS = [
@@ -323,15 +326,36 @@ function ModuleSection({ m, mi, isActive, isOpen, activeL, completed, quizScores
             const qPct   = qs ? Math.round(qs.score / qs.total * 100) : null;
             const qGrade = qPct !== null ? getGrade(qPct) : null;
 
+            /* The free lessons are real links, so crawlers and "open in new
+               tab" can follow them. Only while open: `locked` still comes from
+               isOpen, so a signed-in learner who hasn't unlocked lesson 2 gets
+               the same inert button as before. A plain click still goes
+               through onNavigate, which applies the unlock rule itself. */
+            const asLink = isPublicLesson(mi, li) && !locked;
+            const Row = asLink ? Link : 'button';
+            const rowProps = asLink ? {
+              href: lessonHref(mi, li),
+              prefetch: false,
+              'aria-current': isAct ? 'page' : undefined,
+              onClick: e => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
+                onNavigate(mi, li);
+              },
+            } : {
+              onClick: () => { if (!locked) onNavigate(mi, li); },
+            };
+
             return (
-              <button key={li}
-                onClick={() => { if (!locked) onNavigate(mi, li); }}
+              <Row key={li}
+                {...rowProps}
                 style={{
                   width: '100%', background: isAct ? `${m.color}10` : 'transparent',
                   border: 'none', borderLeft: `2px solid ${isAct ? m.color : 'transparent'}`,
                   padding: '7px 14px 7px 40px',
                   cursor: locked ? 'not-allowed' : 'pointer',
                   textAlign: 'left', transition: 'background 0.1s',
+                  textDecoration: 'none', boxSizing: 'border-box', lineHeight: 'normal',
                   display: 'flex', alignItems: 'center', gap: 9,
                   opacity: locked ? 0.38 : 1,
                 }}
@@ -385,7 +409,7 @@ function ModuleSection({ m, mi, isActive, isOpen, activeL, completed, quizScores
                     {String(li + 1).padStart(2, '0')}
                   </span>
                 )}
-              </button>
+              </Row>
             );
           })}
         </div>

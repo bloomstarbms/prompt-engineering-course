@@ -20,6 +20,7 @@ import { lessonHref, quizHref, isPublicLesson, APP_PAGES } from '@/lib/courseRou
 import { CONSENT_PROMPT_ENABLED } from '@/lib/docs';
 import ConsentGate from '@/components/auth/ConsentGate';
 import LockedPanel from '@/components/course/LockedPanel';
+import FreeLessonNav from '@/components/course/FreeLessonNav';
 import { loadLessonBody, prefetchModuleBodies } from '@/data/lessonContent';
 import { LessonBody, ModPill } from '@/components/ui';
 
@@ -291,7 +292,10 @@ export default function CourseApp({ initialM = null, initialL = null, serverBody
     return () => window.removeEventListener('resize', check);
   }, []);
 
-  useEffect(() => { if (!isMobile) setSidebarOpen(true); }, [isMobile]);
+  /* Reads the width itself: isMobile is still false on the first run, and each
+     lesson change remounts this component, so trusting it reopened the menu
+     over the lesson on every phone navigation. */
+  useEffect(() => { if (window.innerWidth >= 768) setSidebarOpen(true); }, [isMobile]);
 
   /* Escape closes the mobile sidebar overlay */
   useEffect(() => {
@@ -1219,6 +1223,7 @@ function LessonView({ lesson, mod, lKey, lessonBody, bodyError, onRetryBody, com
                Shown rather than hidden, so the value of signing up is legible
                from inside the lesson rather than only at a wall. */
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <FreeLessonNav mi={mi} li={li} color={mod.color} />
               <LockedPanel
                 compact icon="📝"
                 title={quiz ? `Quiz — ${quiz.questions.length} questions` : 'Lesson quiz'}
