@@ -7,9 +7,9 @@ const nextConfig = {
   // advisories. Nothing here uses it. If next/image is ever added, remove this
   // and check SECURITY-NOTES.md first.
   //
-  // From Next 16, `unoptimized` alone is not enough: Vercel still answered 200
-  // there for this site's own images. The custom loader is what stops that.
-  images: { unoptimized: true, loader: 'custom', loaderFile: './src/lib/imageLoader.js' },
+  // From Next 16, Vercel answers there anyway for this site's own images, so
+  // vercel.json also redirects the address to a page that does not exist.
+  images: { unoptimized: true },
 
   // Stops `next dev` writing an AGENTS.md file into this public repo.
   agentRules: false,

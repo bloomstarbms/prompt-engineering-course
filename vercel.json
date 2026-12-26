@@ -9,6 +9,11 @@
       "source": "/quiz",
       "destination": "/course",
       "statusCode": 301
+    },
+    {
+      "source": "/_next/image",
+      "destination": "/image-optimiser-off",
+      "statusCode": 307
     }
   ]
 }
