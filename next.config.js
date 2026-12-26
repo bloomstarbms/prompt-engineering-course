@@ -2,6 +2,12 @@
 const nextConfig = {
   reactStrictMode: true,
 
+  // Turns off the image optimiser at /_next/image. Next serves that address
+  // even when no code imports next/image, and it has had remote code execution
+  // advisories. Nothing here uses it. If next/image is ever added, remove this
+  // and check SECURITY-NOTES.md first.
+  images: { unoptimized: true },
+
   // Baseline security headers for public deployment
   async headers() {
     return [

@@ -504,13 +504,29 @@ does not use the features they attack. As of the date above:
 | Feature | Present? | Advisories it would activate |
 | ------- | -------- | ---------------------------- |
 | `middleware.ts` / `middleware.js` | **No** | Middleware/proxy bypass, middleware redirect SSRF, middleware cache poisoning |
-| `next/image` or an `images` config | **No** | Every Image Optimization advisory — DoS, cache-key confusion, content injection, `remotePatterns` DoS, unbounded disk cache |
+| `next/image` | **No**, but its endpoint was live: see the correction below | Every Image Optimization advisory — remote code execution, DoS, cache-key confusion, content injection, `remotePatterns` DoS, unbounded disk cache |
 | Server Actions (`'use server'`) | **No** | Server Action DoS, SSRF on custom servers, unbounded Edge payload, unauthenticated Server Function endpoint disclosure |
 | `rewrites` in `next.config.js` | **No** | Rewrites SSRF, HTTP request smuggling in rewrites |
 | A custom server | **No** — `next start` on Vercel | Custom-server SSRF |
 | i18n routing | **No** | Pages Router i18n middleware bypass |
 | CSP with nonces | **No** | Nonce-based XSS in App Router |
 | `next/script` `beforeInteractive` | **No** | `beforeInteractive` XSS |
+
+**Correction, 26 December 2026: the image row was wrong.** It said the image
+advisories couldn't be reached because no code imports `next/image`. The
+import doesn't matter. Next serves `/_next/image` by default, and on
+production it answered 200 for `/icon.svg`. It refused an image from another
+site (400), and Vercel runs its own image service there rather than the copy in
+this project, so the known exposure was low. Whether Vercel's service was
+affected was not confirmed.
+
+`images: { unoptimized: true }` in `next.config.js` now turns the endpoint
+off. Check it by requesting it, not by reading the config:
+
+```
+curl -s -o /dev/null -w "%{http_code}" "https://www.prompten.xyz/_next/image?url=%2Ficon.svg&w=64&q=75"
+# expect 404
+```
 
 What **is** present, and therefore what the residual risk actually is:
 
