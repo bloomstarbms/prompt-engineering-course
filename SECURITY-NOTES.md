@@ -520,12 +520,20 @@ site (400), and Vercel runs its own image service there rather than the copy in
 this project, so the known exposure was low. Whether Vercel's service was
 affected was not confirmed.
 
-`images: { unoptimized: true }` in `next.config.js` now turns the endpoint
-off. Check it by requesting it, not by reading the config:
+`images: { unoptimized: true }` in `next.config.js` turns off Next's own
+optimiser. On Next 14 that also made the address answer 404 on Vercel.
+
+**From Next 16 it does not.** Vercel's own image service answers there again.
+Seen on the preview on 26 December 2026: this site's share image returns 200;
+`/icon.svg` and an image from another site are refused with 400. A custom image
+loader and a redirect in `vercel.json` were both tried, and neither changed it.
+The code in this project's copy of Next is still off (404 when run locally), so
+what answers is Vercel's service, which Vercel maintains. Check it by requesting
+it, not by reading the config:
 
 ```
 curl -s -o /dev/null -w "%{http_code}" "https://www.prompten.xyz/_next/image?url=%2Ficon.svg&w=64&q=75"
-# expect 404
+# expect 400 (it was 404 on Next 14); an image from another site must never be 200
 ```
 
 What **is** present, and so where a new advisory would matter most:
