@@ -99,10 +99,36 @@ visible page. A single load can show the old page, name included, even when
 the rebuild worked. The timed revalidation would eventually do this on its
 own; don't wait for it.
 
-## 6. Reply
+## 6. Backups still hold them
 
-Tell them it's done and what was deleted. Keep a note of the date and the
-address the request came from, and nothing else about them.
+Backups are encrypted files kept outside Supabase, and each one holds everyone
+who had an account that day. Deleting the account doesn't touch them, and one
+person can't be removed from a backup without rewriting the whole file. So:
+
+- **Let the backups age out.** Delete every backup file, in every place it's
+  kept, once it is 35 days old. The person is then gone from the backups at
+  most 35 days after step 4. An old copy that nobody deleted breaks this.
+- **Deleting a backup includes the OneDrive copy and its recycle bin.** Delete
+  the file on the computer, on any USB drive and in OneDrive, then empty it
+  from the OneDrive recycle bin on the web and from the computer's own
+  Recycle Bin. A deleted file stays recoverable in those bins until then, so
+  the backup still exists.
+- **Write the account `id` and the erasure date in the erasure log**, kept
+  with the backups and never in this repo. The `id` is what makes the next
+  rule possible.
+- **After restoring any backup to the live site, erase them again.** Run steps
+  3 to 5 for every `id` in the log erased on or after that backup's date,
+  before the site goes back up. Otherwise the restore quietly brings back
+  people who asked to be deleted.
+- **Clear the log entry** once every backup taken before the erasure has been
+  deleted.
+
+## 7. Reply
+
+Tell them it's done and what was deleted. Say that encrypted backups may hold
+their data for up to 35 more days, and that it is then deleted too. Keep a note
+of the date and the address the request came from, plus the log entry from
+step 6, and nothing else about them.
 
 ---
 
@@ -123,6 +149,12 @@ its actions.
 - **Any new table holding personal data** needs a step here, unless it has a
   foreign key to `auth.users` with `on delete cascade`, and even then step 5
   must check it.
+- **The backup routine.** The 35 days in steps 6 and 7 is a promise to the
+  person. Privacy policy §7 says up to 90 days: that is the outer limit, and 35
+  is the working rule that keeps us inside it. If backups are kept longer, or
+  kept anywhere new, change it here first, and check it against §7. If the
+  project moves to a paid Supabase plan, add its automatic backups, which
+  expire on their own schedule.
 - **Course reviews** cascade (migration 014, verified by reading the
   constraint's delete rule), but a published review is also baked into the
   static home page, so step 5 rebuilds it and checks the live page. If the
