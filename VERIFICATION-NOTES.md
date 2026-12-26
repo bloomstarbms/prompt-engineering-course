@@ -195,6 +195,34 @@ curl.exe -I https://prompten.xyz/some/path?q=1
 
 ---
 
+## Which Chrome profile holds what
+
+The owner uses two Chrome profiles for this project. This repo is public, so
+they are named by purpose here, never by email address.
+
+| Service | Chrome profile |
+|---|---|
+| Supabase dashboard | The scholarship profile |
+| Vercel dashboard | The scholarship profile |
+| Google Search Console | The personal profile |
+
+Before starting, check that you can see the right project, not just that a page
+loads:
+
+- **Vercel:** the project is `prompt-engineering-course`.
+- **Supabase:** the project is called "bloomstarbms's Project". Check that its
+  URL matches the one in the site's `NEXT_PUBLIC_SUPABASE_URL`.
+- Both dashboards sign in with **Continue with GitHub**. If you get a login
+  page, the owner signs in. An empty project list usually means the wrong
+  GitHub account.
+
+The scholarship profile also holds another site's projects. Leave those alone.
+
+On 26 December 2026 the personal profile was tried for all three, and the
+Supabase and Vercel work stalled at login pages.
+
+---
+
 ## Running SQL on production: the buffer is what runs
 
 **Run only what you have just read in the editor.** Run executes the buffer,
