@@ -119,6 +119,7 @@ export default function ConsentNotice() {
 
   return (
     <div
+      className="no-print"
       role="status"
       aria-live="polite"
       style={{

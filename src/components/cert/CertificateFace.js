@@ -127,7 +127,7 @@ function PremiumCrest({ color = '#818cf8', size = 108 }) {
 }
 
 /* ── Official circular stamp seal ─────────────────────────── */
-function OfficialSeal({ color = '#818cf8', size = 90 }) {
+function OfficialSeal({ color = '#818cf8', size = 90, year }) {
   const cx = size / 2, cy = size / 2;
   const R = size * 0.46;
   const R2 = size * 0.37;
@@ -150,11 +150,13 @@ function OfficialSeal({ color = '#818cf8', size = 90 }) {
         <path id={`seal-top-${size}`} d={`M ${cx - R*0.88},${cy} A ${R*0.88},${R*0.88} 0 0,1 ${cx + R*0.88},${cy}`}/>
         <path id={`seal-bot-${size}`} d={`M ${cx - R*0.82},${cy+4} A ${R*0.82},${R*0.82} 0 0,0 ${cx + R*0.82},${cy+4}`}/>
       </defs>
-      <text fontFamily="'Courier New', monospace" fontSize={size*0.085} fill={color} fontWeight="700" letterSpacing="1.8" opacity="0.8">
-        <textPath href={`#seal-top-${size}`} startOffset="50%" textAnchor="middle">PROMPTEN · CERTIFIED ·</textPath>
+      {/* Sized to fit: text longer than its arc is silently dropped at both
+          ends, which used to leave "OMPTEN · CERTIFIED" on the seal. */}
+      <text fontFamily="'Courier New', monospace" fontSize={size*0.08} fill={color} fontWeight="700" letterSpacing="0.9" opacity="0.8">
+        <textPath href={`#seal-top-${size}`} startOffset="50%" textAnchor="middle">PROMPTEN · CERTIFIED</textPath>
       </text>
-      <text fontFamily="'Courier New', monospace" fontSize={size*0.085} fill={color} fontWeight="700" letterSpacing="1.8" opacity="0.65">
-        <textPath href={`#seal-bot-${size}`} startOffset="50%" textAnchor="middle">{`PROMPT ENGINEERING · ${new Date().getFullYear()}`}</textPath>
+      <text fontFamily="'Courier New', monospace" fontSize={size*0.07} fill={color} fontWeight="700" letterSpacing="0.2" opacity="0.65">
+        <textPath href={`#seal-bot-${size}`} startOffset="50%" textAnchor="middle">{year ? `PROMPT ENGINEERING · ${year}` : 'PROMPT ENGINEERING'}</textPath>
       </text>
       {/* Central P */}
       <text x={cx} y={cy + size*0.11}
@@ -211,6 +213,12 @@ function GradeRow({ grade, pct }) {
 }
 
 export { getSiteOrigin, displayUrl };
+
+/* Read by the print sheet, which sets long names smaller. Screen is unaffected. */
+const nameLength = name => {
+  const n = String(name || '').length;
+  return n > 48 ? 'xlong' : n > 26 ? 'long' : undefined;
+};
 
 export default function CertificateFace({ name, certId, pct, grade, issuedDate, verifyUrl, sample = false, animate = true }) {
   return (
@@ -384,7 +392,7 @@ export default function CertificateFace({ name, certId, pct, grade, issuedDate, 
 
         {/* ── Recipient name ── */}
         <div className="cert-name-wrap" style={{ marginBottom: 12 }}>
-          <div className="cert-name" style={{
+          <div className="cert-name" data-length={nameLength(name)} style={{
             fontFamily: 'var(--playfair), Georgia, serif',
             fontStyle: 'italic', fontWeight: 700,
             fontSize: 'clamp(34px,6vw,58px)',
@@ -472,7 +480,7 @@ export default function CertificateFace({ name, certId, pct, grade, issuedDate, 
 
           {/* Official seal — centre, with subtle float animation */}
           <div style={{ textAlign: 'center', animation: 'floatSeal 7s ease-in-out infinite' }}>
-            <OfficialSeal color={ACCENT} size={92}/>
+            <OfficialSeal color={ACCENT} size={92} year={issuedDate?.match(/\d{4}$/)?.[0]}/>
           </div>
 
           {/* Issue date — right */}

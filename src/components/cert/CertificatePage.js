@@ -251,7 +251,7 @@ export default function CertificatePage({ user, userId, quizScores, onBack, upda
 
   /* ── Certificate page ──────────────────────────────────── */
   return (
-    <div style={{ minHeight: '100vh', background: T.bg, padding: 'clamp(24px,5vw,48px) clamp(16px,5vw,24px)' }}>
+    <div className="cert-page" style={{ minHeight: '100vh', background: T.bg, padding: 'clamp(24px,5vw,48px) clamp(16px,5vw,24px)' }}>
 
       <style>{`
 
@@ -267,6 +267,9 @@ export default function CertificatePage({ user, userId, quizScores, onBack, upda
 
           html, body {
             margin: 0 !important; padding: 0 !important;
+            /* The site declares a dark colour scheme, and Chrome fills any paper
+               outside the A4 page (US Letter, say) with that scheme's dark. */
+            color-scheme: light !important;
             background: #fff !important;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
@@ -274,9 +277,23 @@ export default function CertificatePage({ user, userId, quizScores, onBack, upda
 
           .no-print { display: none !important; }
 
+          /* The page's own dark container. Its background, padding and
+             min-height are inline styles for the screen; left alone they
+             printed as dark bands round the certificate and pushed it onto a
+             second page. */
+          .cert-page {
+            background: #fff !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+          }
+
+          /* One sheet, with the card centred on it. Slightly under 100vh so
+             that rounding cannot spill a blank second page. */
           .cert-wrapper {
             background: #fff !important;
-            min-height: 100vh !important;
+            width: 100% !important;
+            max-width: none !important;
+            height: 99vh !important;
             padding: 0 !important;
             display: flex !important;
             align-items: center !important;
@@ -341,6 +358,15 @@ export default function CertificatePage({ user, userId, quizScores, onBack, upda
           .cert-name           { color: #1e1b4b !important; -webkit-text-fill-color: #1e1b4b !important;
                                   background: none !important; background-size: unset !important; animation: none !important; }
 
+          /* Long names. The card grows with every line of the name, so a long
+             name is set smaller to keep the card inside one sheet, and a name
+             with no spaces may break anywhere instead of being cut off. The
+             size steps come from data-length, set in CertificateFace. */
+          .cert-name           { font-size: 58px !important; line-height: 1.15 !important;
+                                  overflow-wrap: anywhere !important; text-wrap: balance; }
+          .cert-name[data-length="long"]  { font-size: 42px !important; }
+          .cert-name[data-length="xlong"] { font-size: 32px !important; }
+
           /* Grade/score badges */
           .cert-grade-row      { margin-bottom: 16px !important; }
           .cert-grade-badge    { background: #fffbeb !important; border-color: #fbbf24 !important; }
@@ -379,7 +405,7 @@ export default function CertificatePage({ user, userId, quizScores, onBack, upda
           .cert-crest-wrap     { margin-bottom: 12px !important; }
           .cert-issuer-pill    { margin-bottom: 14px !important; }
           .cert-divider-wrap   { margin: 10px 0 !important; }
-          .cert-name-wrap      { margin-bottom: 6px !important; }
+          .cert-name-wrap      { margin-bottom: 16px !important; }
           .cert-sig-row        { margin-bottom: 8px !important; }
         }
       `}</style>
