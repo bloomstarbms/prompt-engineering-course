@@ -260,7 +260,7 @@ export const MODULES = [
         title: "Hallucination Detection & Mitigation",
         slug: "hallucination-detection-and-mitigation",
         dur: "7 min",
-        intro: "Hallucination — AI confidently stating false information — is the single biggest barrier to using AI in production. It's not a bug being fixed; it's a fundamental property of how language models work. In this lesson you'll understand exactly why it happens and build a toolkit of proven techniques to reduce it to near-zero for your use cases.",
+        intro: "Hallucination — AI confidently stating false information — is the single biggest barrier to using AI in production. It's not a bug being fixed; it's a fundamental property of how language models work. In this lesson you'll understand exactly why it happens and build a toolkit of techniques to reduce it and to catch what remains.",
       },
       {
         title: "Conversational Design & Memory Management",

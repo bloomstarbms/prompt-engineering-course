@@ -23,7 +23,7 @@ Sentiment:
 **Best Practices:**
 - Examples should cover a variety of cases, including tricky ones
 - Match the exact format you want in the output
-- 3–5 examples is the sweet spot; beyond 10, the improvement drops off
+- 3–5 examples is the usual sweet spot ([Anthropic recommends the same range](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)); add more only if testing shows it helps
 
 **Many-Shot** — 20–100+ examples for specialized tasks. Uses a lot of your memory window budget. Use only when zero/few-shot aren't good enough.
 
@@ -52,7 +52,7 @@ Three things good few-shot examples must have:
 Few-shot is especially powerful when you need a very specific output format that's hard to describe in words. Instead of writing a 200-word explanation of the JSON structure you want, just show one example. The AI will follow it.
 
 **Many-Shot Economics**
-Using 100 examples costs significantly more per request. The quality improvement from many-shot levels off around 20–30 examples for most tasks. Only use it when:
+Using 100 examples costs significantly more per request, and there is no fixed number where the gains stop. In [a 2024 study of many-shot prompting](https://arxiv.org/abs/2404.11018), translation kept improving with hundreds of examples, while one summarization task got worse after 50. Test it on your own task. Only use it when:
 - The task needs domain-specific knowledge the AI doesn't have from training
 - Zero/few-shot haven't worked even after optimizing
 - The cost per request is acceptable given the quality requirement
@@ -64,7 +64,7 @@ Using 100 examples costs significantly more per request. The quality improvement
 - Start with zero-shot — it's faster and cheaper; optimize from there
 - Few-shot (3–5 examples) gives the highest quality-per-effort gain for format and tone tasks
 - Examples must cover different cases, use consistent format, and include edge cases
-- Many-shot plateaus after around 20–30 examples — don't over-invest
+- Many-shot gains depend on the task: some keep improving with hundreds of examples, others get worse — test before you invest
 - Match your example format exactly to what you want in the output
 
 ---
@@ -111,7 +111,7 @@ Think of it like a student doing math: jumping straight to the answer invites er
 - "What would need to be true for [conclusion] to be correct?"
 
 **The Self-Consistency Technique**
-Run the same question multiple times. Because there's some randomness in the AI's responses, each run produces slightly different reasoning — but they should all converge on the same correct answer if the answer is right. Take the majority result. This technique has shown accuracy improvements of 15–30% over single-run step-by-step thinking on math and reasoning tasks.
+Run the same question multiple times. Because there's some randomness in the AI's responses, each run produces slightly different reasoning — but they should all converge on the same correct answer if the answer is right. Take the majority result. In [the original study](https://arxiv.org/abs/2203.11171), this raised accuracy over a single step-by-step answer by between 3.9 percentage points (grade-school science questions) and 17.9 (math word problems). The models were from 2022, so measure the gain on the one you use.
 
 **When Not to Use It**
 Step-by-step thinking makes responses 2–5x longer. For a customer-facing chatbot where speed matters, this could be a problem. For a research or analysis task running in the background, it's worth every extra word.
@@ -123,7 +123,7 @@ Step-by-step thinking makes responses 2–5x longer. For a customer-facing chatb
 - "Let's think step by step" is one of the single most impactful phrases in prompting
 - Step-by-step thinking works because it gives the AI more working space per complex problem
 - Use example-driven step-by-step when the zero-shot version isn't accurate enough
-- Self-Consistency (majority vote across multiple runs) adds another 15–30% accuracy improvement
+- Self-Consistency (majority vote across multiple runs) can raise accuracy further: by 3.9 to 17.9 percentage points in the original study
 - Step-by-step is expensive in length and time — reserve it for tasks that justify it
 
 ---
